@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.17-suite-dev.7
+
+- The root `xinput9_1_0.dll` also starts the Iceborn Suite adapter when it is
+  installed, so Damage Meter and the Suite trackers both run without a general
+  plugin loader. Players who already use one are unaffected.
+
 ## 0.6.17-suite-dev.6
 
 - Show the meter preview in the Iceborn Suite settings menu (F6) on DirectX 12.

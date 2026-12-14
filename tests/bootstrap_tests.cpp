@@ -10,11 +10,14 @@
 namespace fs = std::filesystem;
 int main(int argc, char** argv) {
     const bool wrongHost = argc > 1 && std::string(argv[1]) == "--wrong-host";
-    const bool missing = argc > 1 && std::string(argv[1]) == "--missing";
+    const bool companionOnly = argc > 1 && std::string(argv[1]) == "--companion-only";
+    const bool companion = companionOnly || (argc > 1 && std::string(argv[1]) == "--companion");
+    const bool missing = companionOnly || (argc > 1 && std::string(argv[1]) == "--missing");
     wchar_t executable[32768]{};
     GetModuleFileNameW(nullptr, executable, 32768);
     const fs::path root = fs::path(executable).parent_path();
     const fs::path pluginPath = root / L"nativePC/plugins/iceborne_damage_meter.dll";
+    const fs::path companionPath = root / L"nativePC/plugins/iceborn_suite_adapter.dll";
     // XInput is imported by this executable: the proxy starts before main().
     HMODULE proxy = GetModuleHandleW(L"xinput9_1_0.dll");
     wchar_t proxyPath[32768]{};
@@ -67,9 +70,14 @@ int main(int argc, char** argv) {
         while (GetTickCount64() < deadline) {
             std::ifstream log(logPath);
             content.assign(std::istreambuf_iterator<char>(log), {});
-            if (content.find('\n') != std::string::npos) break;
+            if (content.find("Companion") != std::string::npos) break;
             Sleep(10);
         }
+        // The Suite adapter loads only when installed, also when the meter itself is missing.
+        const bool companionLoaded = GetModuleHandleW(companionPath.c_str()) != nullptr;
+        if (companion != companionLoaded) return 11;
+        if (content.find(companion ? "Companion Iceborn Suite adapter: plugin loaded" :
+                                     "Companion Iceborn Suite adapter: not installed") == std::string::npos) return 12;
         if (missing) {
             if (GetModuleHandleW(pluginPath.c_str()) || content.find("could not be loaded") == std::string::npos) return 8;
         } else {
