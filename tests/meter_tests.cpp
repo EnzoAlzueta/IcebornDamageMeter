@@ -1,4 +1,5 @@
 #include "../src/meter.hpp"
+#include "../src/guiding_hits.hpp"
 #include "../src/view_state.hpp"
 #include <cstdio>
 #include <cstdlib>
@@ -15,6 +16,37 @@ Sample sample(int state = 2, int id = 42) {
     return s;
 }
 int main() {
+    {
+        CHECK(guidingHitValue(12.75f, 3.5f) == 16);
+        CHECK(!guidingHitValue(-2, 1) && !guidingHitValue(100000, 1));
+        CHECK(!guidingHitValue(NAN, 0) && !guidingHitValue(0, INFINITY));
+        GuidingRemoteHits hits;
+        GuidingPartyRow original{100, {'A'}}, replacement{101, {'A'}};
+        hits.record(2, original, 91, 16, 2);
+        hits.record(2, original, 91, 10, UnknownWeapon);
+        hits.record(2, replacement, 93, 7, 3);
+        CHECK(hits.hunters[0].damage == 26 && hits.hunters[0].weapon == 2);
+        CHECK(hits.hunters[1].damage == 7 && hits.hunters[1].row == replacement);
+        hits.record(3, original, 91, 4, 6);
+        CHECK(hits.hunters[0].damage == 30 && hits.hunters[0].slot == 3);
+        hits.record(1, {}, 1, 8, 0);
+        hits.record(4, original, 1, 8, 0);
+        hits.record(1, original, UINT64_MAX, 8, 0);
+        CHECK(!hits.hunters[2].damage);
+        Sample field;
+        field.valid = field.expeditionHitsValid = field.expedition = true;
+        field.stage = GuidingLandsStage;
+        field.players[0] = {1, L"Local", 0, true, true};
+        field.players[1] = {2, L"A", 16, false, true};
+        Meter meter;
+        meter.update(field, 100);
+        field.players[1].damage = 30;
+        field.players[1].present = false;
+        field.players[2] = {3, L"A", 7, false, true};
+        meter.update(field, 1100);
+        CHECK(meter.total() == 37 && meter.peakParty() == 2);
+        CHECK(!meter.ranked()[0].present && meter.ranked()[0].dps() == 30);
+    }
     {
         Meter m;
         m.update(sample(1), 0);

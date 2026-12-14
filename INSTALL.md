@@ -86,8 +86,8 @@ an existing INI are ignored; no configuration changes are required.
 
 ## Limitations and troubleshooting
 
-Expedition/Guiding Lands damage is not supported: the panel shows no data rather
-than reusing a previous mission. Investigations sharing ID 30000 are excluded
+Expeditions, including the Guiding Lands, show observed direct damage per hunter
+for the current visit. Teammates' totals can be partial. Investigations sharing ID 30000 are excluded
 from personal DPS comparison because they may have different targets/conditions.
 Unknown quest IDs remain numbered. DPS is observed participation damage, not
 active attack time. See [statistics](docs/METRICS.md) and [validation](docs/VALIDATION.md).

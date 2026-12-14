@@ -7,7 +7,7 @@
 | Graphics | DX11 or DX12, automatically selected, 8-bit SDR |
 | Loading | Included bootstrap; Stracker directly; Seamless through XInput chain |
 | Unsupported executable | Damage reading disabled |
-| Expeditions / Guiding Lands | Damage measurement unsupported |
+| Expeditions, including the Guiding Lands | Observed hit damage per hunter for the current map visit |
 | HDR / device-loss recovery | Outside current renderer support |
 
 The package manifest records the supported hash. Loading, graphics and memory
@@ -39,7 +39,11 @@ failures. Do not redistribute or restore those versions. See [validation](VALIDA
 
 Damage in normal quests, arena and events follows quest counters. Procedural
 investigation ID 30000 is labeled Investigation and excluded from comparisons.
-Expedition contexts display no data. Unknown/custom quest IDs stay numbered.
+On expeditions, including the Guiding Lands, the meter displays local hits and direct hits attributed
+to teammates when this PC processes them for a monster. Teammates' totals can
+be partial when another PC handles the monster. If the local hit callbacks
+cannot be installed, this area reports damage unavailable.
+Unknown/custom quest IDs stay numbered.
 
 For reports, include mod version, API, loader/version, host/guest, quest type and
 reproduction steps. Inspect the meter log and separate bootstrap log; with

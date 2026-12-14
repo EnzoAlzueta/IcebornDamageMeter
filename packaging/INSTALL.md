@@ -104,7 +104,7 @@ an existing INI are ignored; no configuration changes are required.
 
 ## Limitations and troubleshooting
 
-Expedition/Guiding Lands damage is unsupported; those contexts show no data.
+Expeditions, including the Guiding Lands, show observed direct damage per hunter for the current visit. Teammates' totals can be partial.
 Generic investigation ID 30000 is labeled Investigation, without an invented
 target, and excluded from personal DPS comparison. Unknown quests remain numbered.
 HDR and device-loss recovery are unsupported. Not every GPU, language, party

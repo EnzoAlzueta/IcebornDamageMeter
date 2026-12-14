@@ -435,6 +435,48 @@
       "Obrażenia ekspedycji niedostępne",
       "ضرر الاستكشاف غير متاح"
     ],
+    "Teammates' damage can be partial": [
+      "El daño de los compañeros puede ser parcial",
+      "O dano dos companheiros pode ser parcial",
+      "Les dégâts des coéquipiers peuvent être incomplets",
+      "Der Schaden der Mitspieler kann unvollständig sein",
+      "I danni dei compagni possono essere parziali",
+      "仲間のダメージは一部のみの場合があります",
+      "동료의 피해량이 일부만 표시될 수 있습니다",
+      "队友的伤害可能只记录了一部分",
+      "隊友的傷害可能只記錄了一部分",
+      "Урон союзников может учитываться частично",
+      "Obrażenia sojuszników mogą być niepełne",
+      "قد يُعرض جزء فقط من ضرر الزملاء"
+    ],
+    "Expedition · Observed damage": [
+      "Expedición · Daño observado",
+      "Expedição · Dano observado",
+      "Expédition · Dégâts observés",
+      "Expedition · Erfasster Schaden",
+      "Spedizione · Danni osservati",
+      "探索 · 記録したダメージ",
+      "탐색 · 관측된 피해량",
+      "探索 · 已记录伤害",
+      "探索 · 已記錄傷害",
+      "Экспедиция · Учтённый урон",
+      "Ekspedycja · Pomiar obrażeń",
+      "الاستكشاف · الضرر المرصود"
+    ],
+    "Guiding Lands · Observed damage": [
+      "Tierras Destino · Daño observado",
+      "Terras-Guias · Dano observado",
+      "Fief glorieux · Dégâts observés",
+      "Leitlande · Erfasster Schaden",
+      "Terre guida · Danni osservati",
+      "導きの地 · 記録したダメージ",
+      "인도하는 땅 · 관측된 피해량",
+      "聚魔之地 · 已记录伤害",
+      "聚魔之地 · 已記錄傷害",
+      "Путеводные земли · Учтённый урон",
+      "Ziemie Przewodnie · Pomiar obrażeń",
+      "الأراضي المرشدة · الضرر المرصود"
+    ],
     "Failed": [
       "Fallida",
       "Fracassada",

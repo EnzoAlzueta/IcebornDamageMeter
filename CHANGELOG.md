@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.17-suite-dev.6
+
+- Show the meter preview in the Iceborn Suite settings menu (F6) on DirectX 12.
+  Requires Iceborn Suite Core dev.22 or later for DX12 menus.
+
+## 0.6.17-suite-dev.5
+
+- Add support for shared Iceborn Suite settings when a compatible Core is active.
+- Show observed direct damage during expeditions, including the Guiding Lands.
+  Remote hunter totals can be incomplete.
+- Copy quest damage summaries to the clipboard. Remove in-game chat sending.
+
 ## 0.6.17
 
 - Keep settings rows at the same height across all supported panel widths (260-640).

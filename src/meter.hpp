@@ -24,10 +24,13 @@ struct Sample {
     int state = 0;
     bool expedition = false;
     int stage = 0;
-    std::array<Player, 4> players{};
+    bool expeditionHitsValid = false;
+    // An expedition sample can also carry the final totals of departed hunters.
+    std::array<Player, 16> players{};
 };
+inline constexpr int GuidingLandsStage = 109;
 inline bool isExpeditionField(int questId,int state,int stage) {
-    const bool openMap=(stage>=101&&stage<=105)||stage==108||stage==109;
+    const bool openMap=(stage>=101&&stage<=105)||stage==108||stage==GuidingLandsStage;
     return openMap&&(state==0||(state==2&&questId<=0));
 }
 enum class Phase { Waiting, Live, Settling, Summary };
@@ -41,9 +44,19 @@ class Meter {
     unsigned peakParty_ = 0;
     int outcome_ = 0;
     bool hasMerge_ = false;
-    bool expedition_ = false;
+    int expeditionStage_ = 0;
+    void resetActivity(std::uint64_t now) {
+        players_ = {};
+        questId_ = 0;
+        phase_ = Phase::Waiting;
+        peakParty_ = 0;
+        outcome_ = 0;
+        startAt_ = lastMerge_ = now;
+        finishAt_ = 0;
+        hasMerge_ = dataAvailable_ = partial_ = false;
+    }
     void merge(const Sample& sample, std::uint64_t now, bool advanceTime) {
-        if (!sample.countersValid) { dataAvailable_ = false; return; }
+        if (!(expedition() ? sample.expeditionHitsValid : sample.countersValid)) { dataAvailable_ = false; return; }
         dataAvailable_ = true;
         if (advanceTime && hasMerge_) for (auto& p : players_)
             if (p.present) p.participationMs += now-lastMerge_;
@@ -57,15 +70,19 @@ class Meter {
                 if (p.id == incoming.id && p.name == incoming.name) { target = &p; break; }
             if (!target) for (auto& p : players_) if (!p.id) { target = &p; break; }
             if (!target) continue;
-            if (!target->id) { *target = incoming; target->baselineDamage = incoming.damage; target->participationMs = 0; }
+            if (!target->id) {
+                *target = incoming;
+                target->baselineDamage = expedition() ? 0 : incoming.damage;
+                target->participationMs = 0;
+            }
             target->damage = (std::max)(target->damage, incoming.damage);
             target->local = incoming.local;
-            target->present = true;
+            target->present = !expedition() || incoming.present;
             if (validWeapon(incoming.weapon)) {
                 if (validWeapon(target->weapon) && target->weapon != incoming.weapon) target->changedWeapon = true;
                 target->weapon = incoming.weapon;
             }
-            ++partySize;
+            if (target->present) ++partySize;
         }
         peakParty_ = (std::max)(peakParty_, partySize);
     }
@@ -79,23 +96,28 @@ public:
     // Departed players stay in the denominator and the final summary.
     void update(const Sample& sample, std::uint64_t now) {
         if (!sample.valid) { dataAvailable_ = false; return; }
-        if(sample.expedition) {
-            if(!expedition_) {
-                players_={};questId_=0;phase_=Phase::Waiting;
-                peakParty_=0;outcome_=0;startAt_=finishAt_=lastMerge_=0;
-                hasMerge_=false;partial_=false;++serial_;
+        if (sample.expedition) {
+            if (sample.stage != expeditionStage_) {
+                resetActivity(now);
+                ++serial_;
             }
-            expedition_=true;previousInQuest_=false;dataAvailable_=false;seenValid_=true;
+            expeditionStage_ = sample.stage;
+            previousInQuest_ = false;
+            seenValid_ = true;
+            if (phase_ == Phase::Waiting && sample.expeditionHitsValid) {
+                phase_ = Phase::Live;
+                startAt_ = now;
+            }
+            if (phase_ == Phase::Live) merge(sample, now, true);
             return;
         }
-        expedition_=false;
+        if (expedition()) resetActivity(now);
+        expeditionStage_ = 0;
         const bool inQuest = sample.state == 2 && sample.questId > 0;
         if (startsNewHunt(sample)) {
-            players_ = {};
+            resetActivity(now);
             questId_ = sample.questId;
-            finishAt_ = 0;
-            startAt_ = now; lastMerge_ = now; hasMerge_ = false;
-            peakParty_ = 0; outcome_ = 0; ++serial_;
+            ++serial_;
             partial_ = !seenValid_;
             phase_ = Phase::Live;
         }
@@ -114,7 +136,9 @@ public:
         seenValid_ = true;
     }
     Phase phase() const { return phase_; }
-    bool expedition() const { return expedition_; }
+    bool expedition() const { return expeditionStage_ != 0; }
+    int expeditionStage() const { return expeditionStage_; }
+    bool guidingLands() const { return expeditionStage_ == GuidingLandsStage; }
     bool partial() const { return partial_; }
     bool dataAvailable() const { return dataAvailable_; }
     int questId() const { return questId_; }

@@ -106,7 +106,7 @@ Se retiró el envío por chat. Las entradas antiguas `ChatTransport` y
 
 ## Limitaciones y problemas
 
-No se mide daño en expediciones ni Tierras Destino: se muestra sin datos.
+En expediciones y Tierras Destino se muestra el daño directo observado por cazador durante la visita. El daño de los compañeros puede ser parcial.
 Las investigaciones con ID genérico 30000 se identifican como Investigación,
 sin inventar objetivos ni compararlas como la misma cacería. Las misiones
 desconocidas conservan su número. HDR y recuperación de pérdida del dispositivo

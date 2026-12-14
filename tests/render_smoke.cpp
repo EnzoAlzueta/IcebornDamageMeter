@@ -10,7 +10,10 @@
 #include <string>
 #include <cmath>
 #include "external_overlay.hpp"
+#include "../dependencies/preview-dev.1/iceborn_preview.hpp"
 using Microsoft::WRL::ComPtr;
+extern "C" int IcebornDrawMeterPreviewV1(void*,const IcebornPreviewArea*);
+extern "C" int IcebornDrawMeterSettingPreview(void*,const IcebornPreviewArea*,int,int);
 namespace meter {
 void diagnosticPreview(bool allWeapons, bool zeroDamage);
 bool diagnosticReady();
@@ -145,7 +148,38 @@ static void savePreview(ID3D12Device* device, ID3D12CommandQueue* queue, IDXGISw
     fwrite(&fileHeader, sizeof(fileHeader), 1, file); fwrite(&info, sizeof(info), 1, file);
     fwrite(bitmap.data(), 1, bitmap.size(), file); fclose(file);
 }
+static void clearBack(ID3D12Device* device, ID3D12CommandQueue* queue, IDXGISwapChain1* chain, UINT index) {
+    ComPtr<ID3D12Resource> back; require(chain->GetBuffer(index, IID_PPV_ARGS(&back)), "Clear backbuffer");
+    D3D12_DESCRIPTOR_HEAP_DESC heapDesc{}; heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV; heapDesc.NumDescriptors = 1;
+    ComPtr<ID3D12DescriptorHeap> heap; require(device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&heap)), "Clear RTV heap");
+    const auto rtv = heap->GetCPUDescriptorHandleForHeapStart(); device->CreateRenderTargetView(back.Get(), nullptr, rtv);
+    ComPtr<ID3D12CommandAllocator> allocator; ComPtr<ID3D12GraphicsCommandList> list;
+    require(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&allocator)), "Clear allocator");
+    require(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, allocator.Get(), nullptr, IID_PPV_ARGS(&list)), "Clear list");
+    D3D12_RESOURCE_BARRIER barrier{}; barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION; barrier.Transition.pResource = back.Get();
+    barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+    barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT; barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+    list->ResourceBarrier(1, &barrier); const float black[4] = {0, 0, 0, 1}; list->ClearRenderTargetView(rtv, black, 0, nullptr);
+    std::swap(barrier.Transition.StateBefore, barrier.Transition.StateAfter); list->ResourceBarrier(1, &barrier);
+    require(list->Close(), "Clear close");
+    ID3D12CommandList* lists[] = {list.Get()}; queue->ExecuteCommandLists(1, lists);
+}
+// Core's F6 menu asks the meter for a preview during Core's own Present on the game queue.
+static void checkSuitePreview(ID3D12Device* device, ID3D12CommandQueue* queue, IDXGISwapChain1* chain) {
+    ComPtr<IDXGISwapChain3> indexed; require(chain->QueryInterface(IID_PPV_ARGS(&indexed)), "Suite preview indexed chain");
+    const UINT index = indexed->GetCurrentBackBufferIndex();
+    const IcebornPreviewArea area{0, 0, 0, 0, 25, 20};
+    clearBack(device, queue, chain, index);
+    savePreview(device, queue, chain, index, nullptr, 0);
+    if (!IcebornDrawMeterPreviewV1(chain, &area)) throw std::runtime_error("DX12 suite preview returned no frame");
+    savePreview(device, queue, chain, index, "preview-dx12-suite.bmp", 1);
+    clearBack(device, queue, chain, index);
+    if (!IcebornDrawMeterSettingPreview(chain, &area, 2, 75)) throw std::runtime_error("DX12 suite setting preview returned no frame");
+    savePreview(device, queue, chain, index, nullptr, 1);
+    std::printf("DX12 suite preview: panel and setting preview painted the current back buffer %u.\n", index);
+}
 int main(int argc, char** argv) {
+    const bool suitePreview = argc > 1 && std::strcmp(argv[1], "--suite-preview") == 0;
     const bool copied = argc > 1 && std::strstr(argv[1], "copied") != nullptr;
     const bool externalBefore=argc>1&&std::strstr(argv[1],"external-before")!=nullptr;
     const bool externalAfter=argc>1&&std::strstr(argv[1],"external-after")!=nullptr;
@@ -272,6 +306,12 @@ int main(int argc, char** argv) {
         if((chinese||maximumCounters)&&!meter::diagnosticCompactValuesFit())throw std::runtime_error("Narrow compact values clipped or stacked");
         if(hiddenTest?meter::diagnosticCacheBuilds()<2:meter::diagnosticCacheBuilds()!=(localeSwitch?2U:1U))throw std::runtime_error("Unexpected UI cache rebuild count");
         std::printf("UI cache: %u build(s) across 12 frames and two resizes.\n",meter::diagnosticCacheBuilds());
+        if(suitePreview) {
+            // Cover both flip buffers so the preview follows the current back-buffer index.
+            checkSuitePreview(device.Get(),queue.Get(),chain.Get());
+            require(chain->Present(0,0),"Suite preview Present");
+            checkSuitePreview(device.Get(),queue.Get(),chain.Get());
+        }
         testEditing(window);
         meter::shutdownOverlay();
         meter::removeHooks();

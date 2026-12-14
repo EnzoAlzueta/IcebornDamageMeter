@@ -56,6 +56,82 @@ int main() {
         }
     }
     {
+        Meter field;
+        Visibility visible;
+        unsigned archived = 0;
+        const auto poll = [&](const Sample& observation, std::uint64_t now) {
+            updateHunt(field, observation, now, [&](bool) { ++archived; });
+            visible.update(observation);
+        };
+        poll(sample, 100);
+        Sample guiding;
+        guiding.valid = guiding.expedition = true;
+        guiding.stage = GuidingLandsStage;
+        poll(guiding, 200);
+        CHECK(archived==1&&visible.visible()&&field.guidingLands()&&field.total()==0&&!canCopyDamage(field,false));
+        guiding.expeditionHitsValid = true;
+        guiding.players[0] = {1,L"Enzo",0,true,true,0};
+        guiding.players[1] = {2,L"Amigo",0,false,true,3};
+        poll(guiding, 300);
+        const auto visit = field.serial();
+        guiding.players[0].damage = 150;
+        guiding.players[1].damage = 220;
+        poll(guiding, 1300);
+        poll(guiding, 1300);
+        CHECK(field.serial()==visit&&field.total()==370&&field.ranked()[0].dps()==220.0);
+        Panel fieldPanel;
+        for (auto page : {PanelPage::Current, PanelPage::Details}) {
+            fieldPanel.page = page;
+            const auto team = fieldPanel.build(field,1300);
+            CHECK(team.rowCount==2&&team.title==L"Tierras Destino · Daño observado");
+            CHECK(team.rows[0].name==L"Amigo"&&!team.rows[0].local&&team.rows[0].value.compare(0,3,L"220")==0);
+            CHECK(team.rows[1].name==L"Enzo"&&team.rows[1].local&&team.rows[1].value.compare(0,3,L"150")==0);
+            CHECK(team.columns.find(L'%')==std::wstring::npos);
+            CHECK(team.rows[0].value.find(L'%')==std::wstring::npos&&team.rows[1].value.find(L'%')==std::wstring::npos);
+        }
+        CHECK(canCopyDamage(field,false)&&!canCopyDamage(field,true));
+        const auto copied = damageSummaryLines(captureHunt(field,1300,0));
+        CHECK(copied.size()==2&&copied[0].find(L"Tierras Destino · Daño observado")!=std::wstring::npos
+            &&copied[0].find(L"370")!=std::wstring::npos);
+        CHECK(copied.size()==2&&copied[1].find(L"Amigo: 220")!=std::wstring::npos
+            &&copied[1].find(L"Enzo: 150")!=std::wstring::npos&&copied[1].find(L'%')==std::wstring::npos);
+        poll(Sample{},1400);
+        CHECK(field.guidingLands()&&field.total()==370&&!field.dataAvailable());
+        auto town = guiding;
+        town.stage = 305;
+        town.expedition = false;
+        town.countersValid = false;
+        poll(town,1500);
+        CHECK(!field.guidingLands()&&!visible.visible()&&field.total()==0&&!canCopyDamage(field,false));
+        guiding.players[0].damage = 0;
+        guiding.players[1] = {};
+        poll(guiding,1600);
+        CHECK(field.serial()!=visit&&field.total()==0&&visible.visible()&&!canCopyDamage(field,false));
+        const auto nextVisit = fieldPanel.build(field,1600);
+        CHECK(nextVisit.rowCount==1&&nextVisit.rows[0].name==L"Enzo");
+        for (const int stage : {101,102,103,104,105,108}) {
+            const auto previousVisit = field.serial();
+            auto ordinary = guiding;
+            ordinary.stage = stage;
+            poll(ordinary, 1610);
+            CHECK(field.serial()!=previousVisit&&field.total()==0&&field.phase()==Phase::Live);
+            ordinary.players[1] = {2,L"Amigo",116,false,true,3};
+            poll(ordinary, 1620);
+            poll(ordinary, 1630);
+            const auto rows = fieldPanel.build(field,1630);
+            CHECK(rows.title==L"Expedición · Daño observado"&&rows.rowCount==2&&field.total()==116);
+            const auto lines = damageSummaryLines(captureHunt(field,1630,0));
+            CHECK(lines.size()==2&&lines[0].find(rows.title)!=std::wstring::npos
+                &&lines[1].find(L"Amigo: 116")!=std::wstring::npos&&canCopyDamage(field,false));
+        }
+        auto questInArea = sample;
+        questInArea.questId = 51606;
+        questInArea.stage = GuidingLandsStage;
+        questInArea.expedition = isExpeditionField(questInArea.questId, questInArea.state, questInArea.stage);
+        poll(questInArea,1700);
+        CHECK(archived==1&&!field.expedition()&&field.total()==70000&&field.questId()==51606);
+    }
+    {
         Meter completed;completed.update(sample,100);
         auto end=sample;end.state=3;completed.update(end,1000);completed.update(end,4000);
         CHECK(completed.phase()==Phase::Summary&&canCopyDamage(completed,false));

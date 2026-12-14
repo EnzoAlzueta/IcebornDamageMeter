@@ -1,0 +1,87 @@
+ICEBORN DAMAGE METER
+Party damage • Observed DPS • Hunt history
+0.6.17 — Public beta
+
+A clearer view of the hunt
+A compact, integrated damage meter for Monster Hunter World: Iceborne on Windows x64. Adjust the panel to fit your HUD, track your party's damage during a quest, and review your ten most recent hunts.
+
+Support Development
+If you enjoy this mod and would like to support my work, consider buying me a coffee. Your support helps me maintain existing projects, develop new features, and create more free and open-source tools for the community.
+
+Thank you for your support!
+
+Features
+Player damage, team percentage and observed DPS.
+Compact panel, mission details and the ten most recent hunts.
+Official in-game names and objectives for 512 PC quests, including Simplified Chinese and Latin American Spanish.
+Optional UI visibility: hide the DM button and disable automatic panel opening at quest start.
+Damage tracking and hunt recording continue while the interface is hidden.
+Optional cumulative hunt archive for future external analysis; ten hunts remain visible in-game.
+Adjustable scale, width, opacity, placement, rows and visible columns.
+The compact damage panel keeps one row per hunter down to width 260.
+Settings keep each label, value and pair of adjustment buttons on one row. Lowering the width from 360 to 260 keeps the panel height consistent.
+Corrected weapon icons, including Bow and Light Bowgun.
+13 interface languages, automatically selected from the game's Steam language.
+Copy damage summary to the clipboard through an explicit menu action.
+Automatic DirectX 11/12 selection and persistent settings/history.
+
+Download
+Use the standard ZIP for both first-time installations and existing users.
+
+Installation
+Close the game. Steam → Manage → Browse local files opens the folder containing MonsterHunterWorld.exe.
+No loader: merge nativePC and copy xinput9_1_0.dll from the standard ZIP.
+Stracker already installed: copy only nativePC from the standard ZIP.
+Meter already working: copy only nativePC/plugins/iceborne_damage_meter.dll from the same ZIP to the matching path in your game folder and replace the existing plugin.
+Never overwrite a root or chain DLL belonging to another mod. Preserve your INI, hunt history and cumulative archive when updating. Keep your working loader when updating. Full English/Spanish guides and notices are included in the ZIP.
+
+Controls
+F8 — Show/hide
+Ctrl+F8 — Synthetic preview
+F7 — Hunt history
+F6 — Settings
+Ctrl+F6 — Open or close the mod menu
+Ctrl+F9 — Unlock/lock dragging
+Existing INI key bindings are preserved.
+
+UI visibility
+In F6 settings, turn off Show DM button to hide the small shortcut. Turn off Show on quest start to start hidden and control visibility manually across quests. Both preferences are saved; both are enabled by default.
+Use your configured show/hide key (F8 by default) to hide or reopen the panel. F6, F7 and Ctrl+F6 also open their respective pages. Recording continues while hidden. When both the panel and button are hidden, their GPU drawing is skipped.
+
+Copy summary
+Open the menu and select Copy damage summary to copy actual recorded totals to the clipboard. Completed mission totals remain available after returning to town until a new hunt resets the meter. Preview data and empty missions cannot be copied.
+
+Cumulative hunt archive
+Hunt summaries can now be stored locally for future external analysis. The archive is separate from the ten-hunt history; no archive analytics or weapon ranking runs inside the game.
+ArchiveHunts=1 under [Overlay] is enabled by default, including existing INIs without that setting. The file is nativePC/plugins/iceborne_damage_meter_hunts.bin. Set ArchiveHunts=0 with the game closed and restart to stop future archiving.
+Summaries are written on a background worker. Available recent hunts are imported when the archive is initialized; hunts discarded before archiving was introduced cannot be recovered. Preserve the archive when updating. Nothing is uploaded automatically.
+
+Language
+English, Spanish, Portuguese, French, German, Italian, Japanese, Korean, Simplified Chinese, Traditional Chinese, Russian, Polish and Arabic.
+Language=auto follows the language selected for MHW in Steam. Optional language codes are documented in INSTALL.md. Quest names and objectives come from the original game files and are bundled with the mod. The meter looks them up by quest ID and the selected language. Latin American Spanish uses its own quest text and shares the Spanish interface labels. Older entries without a matching translation can fall back to English. Unknown quest IDs are shown with their number.
+
+Requirements and known limits
+Windows 10/11 x64, supported executable/profile 421810, DirectX 11 or 12, SDR.
+Expedition and Guiding Lands damage are not supported. Those contexts show no data instead of reusing previous mission damage.
+Generic investigation ID 30000 is labeled Investigation in the selected language and excluded from personal DPS comparison. This shared ID identifies the activity type. Individual targets and objectives vary.
+Multi-target quests show mission totals, not per-monster attribution.
+Observed DPS includes time spent present, including pauses/travel; it is not active attack time or a normalized skill score.
+HDR and device-loss recovery are outside the current supported scope.
+Not every language, GPU, party size or loader combination has independent real-game validation.
+
+0.6.17 validation
+57 local tests passed, including DirectX 11 and 12 rendering checks and a regression test for Settings panel height across supported widths. In-game validation of 0.6.17 is pending.
+
+Troubleshooting and removal
+If the panel is missing, try Ctrl+F8 and inspect nativePC/plugins/iceborne_damage_meter.log. The bootstrap log is beside the game EXE. Keep your current loader setup when updating.
+
+To uninstall, close the game and remove only nativePC/plugins/iceborne_damage_meter.dll. Keep settings/history and the cumulative archive if wanted. Remove our bootstrap only after verifying it still belongs to this package. Do not delete nativePC or another mod's loader.
+
+Reports should include the mod version, API, loader/version, host/guest, hunt type and reproduction steps. Remove personal data from log excerpts before posting.
+
+Credits
+Original code: MIT, Enzo and contributors. MinHook: BSD 2-Clause. Quest catalog: MHWorldData, MIT, Carlos Fernandez. HunterPie and mhw-toolkit: technical layout references. Original weapon artwork and official quest text are copyright CAPCOM and have separate notices from the code license. Included notices describe these components. No third-party loaders are bundled.
+
+Images labeled UI preview / sample data are actual diagnostic renders of the interface, not live-hunt screenshots.
+
+Source code and GitHub releases

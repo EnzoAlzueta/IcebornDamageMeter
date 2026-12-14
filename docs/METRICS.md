@@ -4,6 +4,16 @@ Damage is the absolute party counter read from the supported game profile. It
 is sampled at 4 Hz and is never summed repeatedly. Team percentage divides a
 player's counter by the sum of all recorded players, including departed players.
 
+On expeditions, including the Guiding Lands, the meter samples each hunter's observed total at 4 Hz.
+Local damage comes from the hunter's hit numbers. A teammate receives credit
+when this PC processes a direct hit for a monster and identifies the attacker.
+The meter also accepts a teammate's direct-hit number if the game displays it
+while another PC controls the monster. Hits that this PC never receives can
+be missing, so team percentages are hidden. A teammate's row starts with
+their first attributed hit and includes that hit in their observed DPS.
+Totals span every monster in the current visit and reset when you leave the map. The visit is
+excluded from quest history and personal comparisons.
+
 Observed DPS is `(current damage - first observed damage) / participation time`.
 The time includes downtime while the player is present. It freezes when the
 player leaves or the quest ends; final damage synchronization may arrive later.
